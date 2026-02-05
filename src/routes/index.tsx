@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import axios from "axios";
+import CameraModal from "../components/CameraModal";
+import { Button } from "antd";
 
 /**
  * EXPORTED CONSTANT:
@@ -15,16 +18,16 @@ export const Route = createFileRoute("/")({
 
 const MAX_WOBBLE = 2; // maximum wobble distance (in viewBox units)
 export default function LandingPage() {
+  // Camera component
+
   const svgRef = useRef<SVGSVGElement | null>(null);
   const imagesLayerRef = useRef<SVGGElement | null>(null);
 
   // config (kept near top for easy tweaking)
   const PATH_IDS = ["U", "N", "A", "H"];
-  const TEMP_SOURCES = Array.from(
-    { length: 20 },
-    (_, i) => `https://picsum.photos/seed/${400 + i}/200`,
-  );
-  const IMAGE_COUNT = 40;
+  const [images, setImages] = useState<string[]>([]);
+
+  const IMAGE_COUNT = 800;
   const SPAWN_INTERVAL_MS = 0; // keep original contract (0 allowed)
   const MIN_GAP = 80;
   const MAX_ATTEMPTS = 12000;
@@ -189,7 +192,7 @@ export default function LandingPage() {
   }
 
   function getSourceUrl() {
-    const url = TEMP_SOURCES[sourceIdxRef.current % TEMP_SOURCES.length];
+    const url = images[sourceIdxRef.current % images.length];
     sourceIdxRef.current++;
     return url;
   }
@@ -277,10 +280,10 @@ export default function LandingPage() {
   function animateToTarget(
     entry: { g: SVGGElement; img: SVGImageElement },
     target: { x: number; y: number },
-    opts?: { slow?: boolean; fromCenter?: boolean, startTransparent: boolean  },
+    opts?: { slow?: boolean; fromCamera?: boolean; startTransparent: boolean },
   ) {
     const slowEntrance = !!opts?.slow;
-    const fromCenter = !!opts?.fromCenter;
+    const fromCamera = !!opts?.fromCamera;
 
     const vb = vbRef.current;
     const startJitter = 18;
@@ -288,9 +291,9 @@ export default function LandingPage() {
     let startX: number;
     let startY: number;
 
-    if (fromCenter) {
+    if (fromCamera) {
       startX = vb.w / 2 + (Math.random() - 0.5) * startJitter;
-      startY = vb.h / 2 + (Math.random() - 0.5) * startJitter;
+      startY = 1820;
     } else {
       startX = ENTRY_X_OFFSET + Math.random() * ENTRY_X_VARIANCE;
       startY = vb.h * (0.12 + Math.random() * 0.76);
@@ -299,12 +302,10 @@ export default function LandingPage() {
     gsap.set(entry.g, {
       x: startX,
       y: startY,
-      rotation: (Math.random() - 0.5) * 18,
+      rotation: fromCamera ? 0 : (Math.random() - 0.5) * 18,
     });
 
-    const initialScale = fromCenter
-      ? 2.4 + Math.random() * 0.6
-      : 1.6 + Math.random() * 1.0;
+    const initialScale = fromCamera ? 8.2 : 1.6 + Math.random() * 1.0;
     gsap.set(entry.img, {
       scale: initialScale,
       transformOrigin: "50% 50%",
@@ -325,7 +326,7 @@ export default function LandingPage() {
         gsap.to(entry.img, {
           duration: duration * 0.9,
           scale: 1,
-          opacity: 1,
+          opacity: Math.random() > 0.5 ? 1 : 0.8, // some variation in fade-in
           ease: "power2.out",
         });
       },
@@ -338,11 +339,23 @@ export default function LandingPage() {
     });
   }
 
+  async function fetchImageUrls() {
+    try {
+      const response = await axios.get("http://10.252.2.11:3001/list");
+      if (Array.isArray(response.data)) {
+        setImages(response.data);
+      }
+    } catch (error) {
+      console.error("Error fetching image URLs:", error);
+    }
+  }
+
   // ---------- EFFECT A: compute letters + targets (geometry) ----------
   useEffect(() => {
+    fetchImageUrls();
     const svg = svgRef.current;
     const imagesLayer = imagesLayerRef.current;
-    if (!svg || !imagesLayer) return;
+    if (!svg || !imagesLayer || images.length == 0) return;
 
     // derive viewBox from SVG (fallback preserved)
     const vb = svg.viewBox.baseVal;
@@ -480,7 +493,7 @@ export default function LandingPage() {
         animateToTarget(
           { g, img },
           { x: tgt.x, y: tgt.y },
-          { slow: false, fromCenter: false, startTransparent: true },
+          { slow: false, fromCamera: false, startTransparent: true },
         );
         spawnedCount++;
       }
@@ -504,7 +517,7 @@ export default function LandingPage() {
   }, [targetsReady]); // only starts when geometry is ready
 
   // ---------- standalone function to add an image by URL (no window exposure) ----------
-  function addImageToRandomLetter(url: string) {
+  function addImageToRandomLetter(url: string, r?: boolean) {
     try {
       // ensure letter targets computed
       const letters = lettersRef.current;
@@ -529,7 +542,7 @@ export default function LandingPage() {
       free.taken = true;
 
       // pick a larger size for manual adds for a dramatic entrance
-      const size = Math.max(48, Math.min(160, MIN_GAP * 1.4));
+      const size = Math.max(40, Math.min(160, MIN_GAP * 1.4));
 
       // create node and register for cleanup
       const { g, img } = createImageGroup(url, size);
@@ -539,15 +552,20 @@ export default function LandingPage() {
       animateToTarget(
         { g, img },
         { x: free.x, y: free.y },
-        { slow: true, fromCenter: true, startTransparent: false },
+        { slow: true, fromCamera: true, startTransparent: false },
       );
-
-      return true;
     } catch (err) {
       // fail silently for host code, return false to indicate no add
       // eslint-disable-next-line no-console
       console.warn("addImageToRandomLetter failed:", err);
-      return false;
+    }
+
+    // random number between 1 and 10, to determine how many times more the image
+    if (r == false) {
+      const extraCount = Math.floor(Math.random() * 10) + 1;
+      for (let i = 0; i < extraCount; i++) {
+        addImageToRandomLetter(url, true);
+      }
     }
   }
 
@@ -560,68 +578,61 @@ export default function LandingPage() {
   );
 
   return (
-    <div className="tw-relative tw-w-full tw-h-screen tw-bg-white tw-overflow-hidden">
-      <svg
-        ref={svgRef}
-        id="scene"
-        viewBox="0 0 3754 1409"
-        className="tw:z-40 tw:absolute tw:left-1/2 tw:top-1/2 tw:-translate-x-1/2 tw:-translate-y-1/2 tw:h-auto tw:w-11/12"
-        aria-hidden="true"
-      >
-        <defs>
-          {/* Duplicate the paths inside defs to create clipPaths for internal lines */}
-          <clipPath id="clip-U">
-            <path d="M350.8 1267.4C231.6 1267.4 138.4 1234.2 71.2 1167.8C4.00001 1101.4 -29.6 1006.6 -29.6 883.4V413H164.8V876.2C164.8 956.2 181.2 1013.8 214 1049C246.8 1084.2 292.8 1101.8 352 1101.8C411.2 1101.8 457.2 1084.2 490 1049C522.8 1013.8 539.2 956.2 539.2 876.2V413H731.2V883.4C731.2 1006.6 697.6 1101.4 630.4 1167.8C563.2 1234.2 470 1267.4 350.8 1267.4Z" />
-          </clipPath>
-          <clipPath id="clip-N">
-            <path d="M952.6 1253V413H1113.4L1609 1017.8H1531V413H1723V1253H1563.4L1066.6 648.2H1144.6V1253H952.6Z" />
-          </clipPath>
-          <clipPath id="clip-A">
-            <path d="M1841.2 1253L2215.6 413H2407.6L2783.2 1253H2579.2L2272 511.4H2348.8L2040.4 1253H1841.2ZM2028.4 1073L2080 925.4H2512L2564.8 1073H2028.4Z" />
-          </clipPath>
-          <clipPath id="clip-H">
-            <path d="M3475.6 413H3670V1253H3475.6V413ZM3094 1253H2899.6V413H3094V1253ZM3490 908.6H3079.6V744.2H3490V908.6Z" />
-          </clipPath>
+    <div className="relative w-full bg-[#253a69] min-h-screen overflow-hidden">
+      <div className="flex items-center justify-center mt-36 -mb-82 h-[50vh] w-full relative">
+        <svg
+          ref={svgRef}
+          id="scene"
+          className="w-full block p-24 z-50 pointer-events-none"
+          viewBox="0 0 3654 2309"
+          aria-hidden="true"
+        >
+          <defs>
+            {/* Duplicate the paths inside defs to create clipPaths for internal lines */}
+            <clipPath id="clip-U">
+              <path d="M350.8 1267.4C231.6 1267.4 138.4 1234.2 71.2 1167.8C4.00001 1101.4 -29.6 1006.6 -29.6 883.4V413H164.8V876.2C164.8 956.2 181.2 1013.8 214 1049C246.8 1084.2 292.8 1101.8 352 1101.8C411.2 1101.8 457.2 1084.2 490 1049C522.8 1013.8 539.2 956.2 539.2 876.2V413H731.2V883.4C731.2 1006.6 697.6 1101.4 630.4 1167.8C563.2 1234.2 470 1267.4 350.8 1267.4Z" />
+            </clipPath>
+            <clipPath id="clip-N">
+              <path d="M952.6 1253V413H1113.4L1609 1017.8H1531V413H1723V1253H1563.4L1066.6 648.2H1144.6V1253H952.6Z" />
+            </clipPath>
+            <clipPath id="clip-A">
+              <path d="M1841.2 1253L2215.6 413H2407.6L2783.2 1253H2579.2L2272 511.4H2348.8L2040.4 1253H1841.2ZM2028.4 1073L2080 925.4H2512L2564.8 1073H2028.4Z" />
+            </clipPath>
+            <clipPath id="clip-H">
+              <path d="M3475.6 413H3670V1253H3475.6V413ZM3094 1253H2899.6V413H3094V1253ZM3490 908.6H3079.6V744.2H3490V908.6Z" />
+            </clipPath>
 
-          {/* Optional: a subtle mask or style for internal lines can be added here */}
-        </defs>
+            {/* Optional: a subtle mask or style for internal lines can be added here */}
+          </defs>
 
-        <g stroke="black">
-          <path
-            id="U"
-            d="M350.8 1267.4C231.6 1267.4 138.4 1234.2 71.2 1167.8C4.00001 1101.4 -29.6 1006.6 -29.6 883.4V413H164.8V876.2C164.8 956.2 181.2 1013.8 214 1049C246.8 1084.2 292.8 1101.8 352 1101.8C411.2 1101.8 457.2 1084.2 490 1049C522.8 1013.8 539.2 956.2 539.2 876.2V413H731.2V883.4C731.2 1006.6 697.6 1101.4 630.4 1167.8C563.2 1234.2 470 1267.4 350.8 1267.4Z"
-          />
-          <path
-            id="N"
-            d="M952.6 1253V413H1113.4L1609 1017.8H1531V413H1723V1253H1563.4L1066.6 648.2H1144.6V1253H952.6Z"
-          />
-          <path
-            id="A"
-            d="M1841.2 1253L2215.6 413H2407.6L2783.2 1253H2579.2L2272 511.4H2348.8L2040.4 1253H1841.2ZM2028.4 1073L2080 925.4H2512L2564.8 1073H2028.4Z"
-          />
-          <path
-            id="H"
-            d="M2893.1 1305V396.3H3046.5V790.2H3497.6V396.3H3651V1305H3497.6V933.2H3046.5V1305H2893.1Z"
-          />
-        </g>
-        {/* Layer where runtime-created <image> elements will be appended */}
-        <g ref={imagesLayerRef} id="imagesLayer" />
-      </svg>
-
-      <button
-        id="addImageBtn"
-        onClick={() => {
-          const url = prompt("Enter image URL to add:");
-          if (url && addImageToRandomLetter) {
-            const success = addImageToRandomLetter(url);
-            if (!success) {
-              alert("No available space to add the image.");
-            }
-          }
+          <g stroke="#f7b548" fill="#f7b548" strokeWidth="2">
+            <path
+              id="U"
+              d="M350.8 1267.4C231.6 1267.4 138.4 1234.2 71.2 1167.8C4.00001 1101.4 -29.6 1006.6 -29.6 883.4V413H164.8V876.2C164.8 956.2 181.2 1013.8 214 1049C246.8 1084.2 292.8 1101.8 352 1101.8C411.2 1101.8 457.2 1084.2 490 1049C522.8 1013.8 539.2 956.2 539.2 876.2V413H731.2V883.4C731.2 1006.6 697.6 1101.4 630.4 1167.8C563.2 1234.2 470 1267.4 350.8 1267.4Z"
+            />
+            <path
+              id="N"
+              d="M952.6 1253V413H1113.4L1609 1017.8H1531V413H1723V1253H1563.4L1066.6 648.2H1144.6V1253H952.6Z"
+            />
+            <path
+              id="A"
+              d="M1841.2 1253L2215.6 413H2407.6L2783.2 1253H2579.2L2272 511.4H2348.8L2040.4 1253H1841.2ZM2028.4 1073L2080 925.4H2512L2564.8 1073H2028.4Z"
+            />
+            <path
+              id="H"
+              d="M2893.1 1305V396.3H3046.5V790.2H3497.6V396.3H3651V1305H3497.6V933.2H3046.5V1305H2893.1Z"
+            />
+          </g>
+          {/* Layer where runtime-created <image> elements will be appended */}
+          <g ref={imagesLayerRef} id="imagesLayer" />
+        </svg>
+      </div>
+      <CameraModal
+        className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30"
+        onUploaded={(url) => {
+          addImageToRandomLetter(url, false);
         }}
-      >
-        add stuff
-      </button>
+      />
     </div>
   );
 }
