@@ -562,10 +562,10 @@ export default function LandingPage() {
 
     // random number between 1 and 10, to determine how many times more the image
     if (r == false) {
-      const extraCount = Math.floor(Math.random() * 10) + 1;
-      for (let i = 0; i < extraCount; i++) {
-        addImageToRandomLetter(url, true);
-      }
+      // const extraCount = Math.floor(Math.random() * 10) + 1;
+      // for (let i = 0; i < extraCount; i++) {
+      //   addImageToRandomLetter(url, true);
+      // }
     }
   }
 
