@@ -108,7 +108,7 @@ export default function CameraCard({
         const onLoadedMeta = () => {
           video
             .play()
-            .catch(() => {})
+            .catch(() => { })
             .finally(() => {
               if (video.readyState >= 2 && !resolved) {
                 resolved = true;
@@ -171,7 +171,7 @@ export default function CameraCard({
     try {
       a.pause();
       a.currentTime = 0;
-      a.play().catch(() => {});
+      a.play().catch(() => { });
     } catch {
       // ignore
     }
@@ -184,7 +184,7 @@ export default function CameraCard({
     try {
       a.pause();
       a.currentTime = 0;
-      a.play().catch(() => {});
+      a.play().catch(() => { });
     } catch {
       // ignore
     }
@@ -256,7 +256,7 @@ export default function CameraCard({
       setTimeout(() => setFadeState("fading-out"), 100);
 
       // upload while hidden
-      const res = await axios.post("http://localhost:3001/upload", form, {
+      const res = await axios.post("http://localhost:3000/api/images/upload", form, {
         headers: { "Content-Type": "multipart/form-data" },
         timeout: 60000,
       });
@@ -438,13 +438,12 @@ export default function CameraCard({
         transition-all
         duration-300
         ease-out
-        ${
-          fadeState === "idle"
+        ${fadeState === "idle"
             ? "opacity-100 scale-100"
             : fadeState === "fading-out"
               ? "opacity-0 scale-[0.98]"
               : "opacity-100 scale-100"
-        }
+          }
       `}
         onClick={() => {
           if (!cameraReady || uploading || captureCountdown > 0) return;
@@ -495,11 +494,10 @@ export default function CameraCard({
             transition-all
             duration-200
             ease-out
-            ${
-              captureCountdown > 0
+            ${captureCountdown > 0
                 ? "opacity-100 scale-100 w-16 h-16 text-xl"
                 : "opacity-0 scale-90 w-16 h-16"
-            }
+              }
           `}
             aria-hidden
           >
@@ -516,11 +514,10 @@ export default function CameraCard({
             transition-all
             duration-300
             ease-out
-            ${
-              showIcon
+            ${showIcon
                 ? "opacity-100 scale-100 w-16 h-16"
                 : "opacity-0 scale-90 w-16 h-16"
-            }
+              }
           `}
             aria-hidden
           >

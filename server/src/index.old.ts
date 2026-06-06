@@ -1,15 +1,35 @@
 import express, { type Request, type Response } from "express";
 import cors from "cors";
+import http from "http";
 import multer from "multer";
 import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
 import { existsSync } from "fs";
 
+import socketIO from "socket.io"
+
 const PORT = Number(process.env.PORT ?? 3001);
 const IMAGE_ROOT = path.join(__dirname, "images");
 
+const httpServer = http.createServer();
+const io = new socketIO.Server(httpServer, {
+  cors: {
+    origin: "*",
+  },
+});
+
+io.on("connection", (socket) => {
+  console.log("New client connected");
+
+  socket.on("disconnect", () => {
+    console.log("Client disconnected");
+  });
+});
+
 const app = express();
+httpServer.on("request", app);
+
 app.use(cors()); // allow CORS from anywhere
 
 // keep uploaded file in memory, validate it's an image
@@ -132,8 +152,9 @@ app.get("/list", async (req: Request, res: Response) => {
 // serve images at /file/<date-folder>/<image-file>
 app.use("/file", express.static(IMAGE_ROOT));
 
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   // minimal startup log
   // eslint-disable-next-line no-console
   console.log(`Server listening on http://localhost:${PORT}`);
 });
+

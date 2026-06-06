@@ -341,9 +341,9 @@ export default function LandingPage() {
 
   async function fetchImageUrls() {
     try {
-      const response = await axios.get("http://10.252.2.11:3001/list");
-      if (Array.isArray(response.data)) {
-        setImages(response.data);
+      const response = await axios.post("http://localhost:3000/api/images/list");
+      if (Array.isArray(response.data.imageUrls)) {
+        setImages(response.data.imageUrls);
       }
     } catch (error) {
       console.error("Error fetching image URLs:", error);
@@ -578,8 +578,8 @@ export default function LandingPage() {
   );
 
   return (
-    <div className="relative w-full bg-[#253a69] min-h-screen overflow-hidden">
-      <div className="flex items-center justify-center mt-36 -mb-82 h-[50vh] w-full relative">
+    <div className="relative w-full flex flex-col bg-[#253a69] min-h-screen overflow-hidden items-center justify-center">
+      <div className="flex items-center justify-center mt-24 h-[50vh] w-full relative">
         <svg
           ref={svgRef}
           id="scene"
@@ -627,12 +627,8 @@ export default function LandingPage() {
           <g ref={imagesLayerRef} id="imagesLayer" />
         </svg>
       </div>
-      <CameraModal
-        className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30"
-        onUploaded={(url) => {
-          addImageToRandomLetter(url, false);
-        }}
-      />
+
+      <img src="/images/30years.png" alt="Placeholder" className="w-84 pt-20 -mt-32 h-auto z-90" />
     </div>
   );
 }
