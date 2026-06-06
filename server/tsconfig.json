@@ -5,7 +5,10 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
-  }
+    "skipLibCheck": true,
+    "rootDir": "./src"
+  },
+  "include": [
+    "src/**/*"
+  ]
 }
-

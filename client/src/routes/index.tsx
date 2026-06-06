@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import axios from "axios";
-import CameraModal from "../components/CameraModal";
-import { Button } from "antd";
 
 /**
  * EXPORTED CONSTANT:
@@ -517,65 +515,57 @@ export default function LandingPage() {
   }, [targetsReady]); // only starts when geometry is ready
 
   // ---------- standalone function to add an image by URL (no window exposure) ----------
-  function addImageToRandomLetter(url: string, r?: boolean) {
-    try {
-      // ensure letter targets computed
-      const letters = lettersRef.current;
-      if (!letters || letters.length === 0) return false;
+  // function addImageToRandomLetter(url: string, r?: boolean) {
+  //   try {
+  //     // ensure letter targets computed
+  //     const letters = lettersRef.current;
+  //     if (!letters || letters.length === 0) return false;
 
-      // collect letters that have at least one free target
-      const availableLetters = letters.filter((l) =>
-        l.targets.some((t) => !t.taken),
-      );
-      if (availableLetters.length === 0) return false;
+  //     // collect letters that have at least one free target
+  //     const availableLetters = letters.filter((l) =>
+  //       l.targets.some((t) => !t.taken),
+  //     );
+  //     if (availableLetters.length === 0) return false;
 
-      // choose a random letter among available
-      const letter =
-        availableLetters[Math.floor(Math.random() * availableLetters.length)];
+  //     // choose a random letter among available
+  //     const letter =
+  //       availableLetters[Math.floor(Math.random() * availableLetters.length)];
 
-      // choose a random free target inside that letter
-      const freeTargets = letter.targets.filter((t) => !t.taken);
-      if (freeTargets.length === 0) return false;
-      const free = freeTargets[Math.floor(Math.random() * freeTargets.length)];
+  //     // choose a random free target inside that letter
+  //     const freeTargets = letter.targets.filter((t) => !t.taken);
+  //     if (freeTargets.length === 0) return false;
+  //     const free = freeTargets[Math.floor(Math.random() * freeTargets.length)];
 
-      // mark it taken
-      free.taken = true;
+  //     // mark it taken
+  //     free.taken = true;
 
-      // pick a larger size for manual adds for a dramatic entrance
-      const size = Math.max(40, Math.min(160, MIN_GAP * 1.4));
+  //     // pick a larger size for manual adds for a dramatic entrance
+  //     const size = Math.max(40, Math.min(160, MIN_GAP * 1.4));
 
-      // create node and register for cleanup
-      const { g, img } = createImageGroup(url, size);
-      createdRef.current.push({ g, img });
+  //     // create node and register for cleanup
+  //     const { g, img } = createImageGroup(url, size);
+  //     createdRef.current.push({ g, img });
 
-      // animate VERY slowly from center to the chosen random spot
-      animateToTarget(
-        { g, img },
-        { x: free.x, y: free.y },
-        { slow: true, fromCamera: true, startTransparent: false },
-      );
-    } catch (err) {
-      // fail silently for host code, return false to indicate no add
-      // eslint-disable-next-line no-console
-      console.warn("addImageToRandomLetter failed:", err);
-    }
+  //     // animate VERY slowly from center to the chosen random spot
+  //     animateToTarget(
+  //       { g, img },
+  //       { x: free.x, y: free.y },
+  //       { slow: true, fromCamera: true, startTransparent: false },
+  //     );
+  //   } catch (err) {
+  //     // fail silently for host code, return false to indicate no add
+  //     // eslint-disable-next-line no-console
+  //     console.warn("addImageToRandomLetter failed:", err);
+  //   }
 
-    // random number between 1 and 10, to determine how many times more the image
-    if (r == false) {
-      // const extraCount = Math.floor(Math.random() * 10) + 1;
-      // for (let i = 0; i < extraCount; i++) {
-      //   addImageToRandomLetter(url, true);
-      // }
-    }
-  }
-
-  // ---------- SVG rendering (user's original UI part) ----------
-  const lineCount = 80;
-  const viewBoxH = 1409;
-  const lineYs = Array.from(
-    { length: lineCount },
-    (_, i) => (i / (lineCount - 1)) * viewBoxH,
-  );
+  //   // random number between 1 and 10, to determine how many times more the image
+  //   if (r == false) {
+  //     // const extraCount = Math.floor(Math.random() * 10) + 1;
+  //     // for (let i = 0; i < extraCount; i++) {
+  //     //   addImageToRandomLetter(url, true);
+  //     // }
+  //   }
+  // }
 
   return (
     <div className="relative w-full flex flex-col bg-[#253a69] min-h-screen overflow-hidden items-center justify-center">

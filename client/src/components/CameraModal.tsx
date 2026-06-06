@@ -1,5 +1,5 @@
 // CameraCard.tsx
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { message } from "antd";
 import axios from "axios";
 
@@ -325,100 +325,9 @@ export default function CameraCard({
     }, seconds * 1000);
   }
 
-  // user clicks/taps camera area to start
-  function handleActivate() {
-    if (captureCountdown > 0) return;
-    startCaptureCountdown(3);
-  }
-
   // what to show: icon visible only when instruction visible & no countdown & not uploading
   const showIcon =
     instructionVisible && captureCountdown === 0 && !uploading && cameraReady;
-
-  // CSS: prettier animations, fade out/in handling, center countdown
-  const css = `
-    .camera-area { border-radius: 14px; overflow: hidden; position: relative; background: #000; box-shadow: 0 10px 30px rgba(2,6,23,0.28); }
-    .camera-video { display:block; width:100%; height:100%; object-fit:cover; transform-origin:center; }
-
-    /* fade states */
-    .fade-idle { opacity: 1; transform: scale(1); transition: opacity 450ms cubic-bezier(.2,.9,.3,1), transform 450ms cubic-bezier(.2,.9,.3,1); }
-    .fade-out { opacity: 0; transform: scale(0.98); transition: opacity 120ms linear, transform 120ms linear; }
-    .fade-in { opacity: 1; transform: scale(1); transition: opacity 450ms cubic-bezier(.2,.9,.3,1), transform 450ms cubic-bezier(.2,.9,.3,1); }
-
-    /* subtle idle dim when not counting or uploading */
-    .idle-dim::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.12);
-      pointer-events: none;
-      transition: opacity 350ms cubic-bezier(.2,.9,.3,1);
-    }
-
-    /* centered camera icon */
-    .center-icon {
-      position:absolute;
-      left:90%;
-      background-color: white; 
-      width:48px;
-      height:48px;
-      border-radius:999px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      color: #1D4ED8;
-      padding: 6px;
-      top:50%;
-      transform: translate(0%, -50%) scale(1);
-      pointer-events:none;
-    }
-    .center-icon.hidden { opacity:0; transform: translate(-50%, -50%) scale(0.88); }
-
-    /* instruction text (small pill) */
-    .instruction-pill {
-      position:absolute;
-      left:50%;
-      top:12%;
-      transform: translateX(-50%);
-      pointer-events:none;
-      background: rgba(0,0,0,0.22);
-      color: white;
-      font-size: 13px;
-      font-weight:600;
-      padding:6px 12px;
-      border-radius:10px;
-      transition: opacity 260ms ease, transform 260ms ease;
-      will-change: opacity, transform;
-    }
-    .instruction-pill.hidden { opacity:0; transform: translateX(-50%) translateY(-6px) scale(.98); }
-    .instruction-pill.visible { opacity:1; transform: translateX(-50%) translateY(0) scale(1); }
-
-    /* countdown (appears center where icon was) */
-    .count-centered {
-      position:absolute;
-      left:90%;
-      top:50%;
-      transform: translate(0%,-50%);
-      width:92px;
-      height:92px;
-      border-radius:999px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background: rgba(255,255,255,0.98);
-      color:#071023;
-      font-weight:800;
-      font-size:34px;
-      box-shadow: 0 12px 30px rgba(2,6,23,0.32);
-      transition: transform 180ms ease, opacity 180ms ease;
-      will-change: transform, opacity;
-    }
-    .count-centered.hidden { opacity:0; transform: translate(-50%,-50%) scale(0.9); pointer-events:none; }
-    .count-centered.visible { opacity:1; transform: translate(-50%,-50%) scale(1); pointer-events:none; }
-
-    /* ensure no top/bottom decorations added outside camera area */
-    .no-decor-top-bottom { }
-  `;
 
   return (
     <div
@@ -472,8 +381,8 @@ export default function CameraCard({
         />
 
         {/* subtle iPhone-style vignette */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/20" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/25" />
+        <div className="pointer-events-none absolute inset-0 from-black/30 via-transparent to-black/20" />
+        <div className="pointer-events-none absolute inset-0 from-black/25 via-transparent to-black/25" />
 
         {/* idle dim (very subtle, iOS-like) */}
         {captureCountdown === 0 && !uploading && (

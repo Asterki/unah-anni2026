@@ -11,7 +11,7 @@ function RouteComponent() {
     <div className="relative w-full bg-[#253a69] flex flex-col items-center justify-center min-h-screen overflow-hidden">
       <CameraModal
         className="z-30 scale-190"
-        onUploaded={(url) => { }}
+        onUploaded={() => { }}
       />
       <img src="/images/sellos.png" alt="Placeholder" className="absolute left-8 bottom-8 w-54 mt-12 h-auto z-90" />
       <img src="/images/nuevahistoria.png" alt="Placeholder" className="absolute right-38 bottom-20 w-64 h-auto z-90" />
@@ -24,7 +24,7 @@ function RouteComponent() {
           backgroundPosition: "center",
         }}
       ></div>
-      <div className="w-128 h-[200vh] rotate-45 bg-yellow-400 absolute -right-10 shadow-2xl -bottom-200 z-5"
+      <div className="h-[200vh] rotate-45 bg-yellow-400 absolute -right-10 shadow-2xl -bottom-200 z-5"
         style={{
           backgroundImage: "url('/images/background.png')",
           backgroundSize: "100px",

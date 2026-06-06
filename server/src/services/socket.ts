@@ -30,35 +30,7 @@ class SocketServer {
     });
   }
 
-  registerAuthMiddleware() {
-    const onlyForHandshake = (middleware: any) => {
-      return (req: any, res: any, next: any) => {
-        const isHandshake = req._query.sid === undefined;
-        if (isHandshake) {
-          middleware(req, res, next);
-        } else {
-          next();
-        }
-      };
-    };
-
-    this.io.engine.use(
-      onlyForHandshake(
-        (
-          req: { user: any },
-          res: { writeHead: (arg0: number) => void; end: () => void },
-          next: () => void,
-        ) => {
-          if (req.user) {
-            next();
-          } else {
-            res.writeHead(401);
-            res.end();
-          }
-        },
-      ),
-    );
-  }
+  registerAuthMiddleware() {}
 
   loadToServer(server: ReturnType<typeof createServer>) {
     this.io.attach(server, {
@@ -81,4 +53,3 @@ class SocketServer {
 }
 
 export default SocketServer;
-

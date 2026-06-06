@@ -1,2 +1,4 @@
 .env.dev
 .env.prod
+
+dist

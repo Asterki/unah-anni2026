@@ -33,7 +33,7 @@ export async function startServer() {
   );
 
   if (!dev) {
-    const clientPath = path.join(__dirname, "../../client-dist");
+    const clientPath = path.join(__dirname, "../client");
     app.use(express.static(clientPath));
     app.get(/.*/, (req, res, next) => {
       if (req.path.startsWith("/api/")) return next();

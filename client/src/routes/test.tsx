@@ -9,7 +9,7 @@ export const Route = createFileRoute("/test")({
 });
 
 function RouteComponent() {
-  const { socket, emit } = useSocket();
+  const { socket } = useSocket();
 
   useEffect(() => {
     if (!socket) return;
