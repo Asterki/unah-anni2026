@@ -1,34 +1,33 @@
-import socketIOClient, { Socket } from "socket.io-client";
-
-import { useEffect, useState, useCallback } from "react";
+import { io, Socket } from "socket.io-client";
+import { useEffect, useRef, useCallback } from "react";
 
 const url = import.meta.env.VITE_SOCKET_URL ?? "http://localhost:3001";
 
 type EventTypes = "new-image" | "delete-image";
 
 export function useSocket() {
-  const [socket, setSocket] = useState<Socket | null>(null);
+  const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    const newSocket = socketIOClient(url);
-    setSocket(newSocket);
+    const socket = io(url);
+    socketRef.current = socket;
 
-    newSocket.on("connect", () => {
+    const onConnect = () => {
       console.log("Connected to socket server");
-    });
+    };
+
+    socket.on("connect", onConnect);
 
     return () => {
-      newSocket.close();
+      socket.off("connect", onConnect);
+      socket.disconnect();
+      socketRef.current = null;
     };
   }, []);
 
-  const emit = useCallback(
-    (event: EventTypes, ...args: any[]) => {
-      if (!socket) return;
-      socket.emit(event, ...args);
-    },
-    [socket]
-  );
+  const emit = useCallback((event: EventTypes, ...args: any[]) => {
+    socketRef.current?.emit(event, ...args);
+  }, []);
 
-  return { socket, emit };
+  return { socket: socketRef.current, emit };
 }

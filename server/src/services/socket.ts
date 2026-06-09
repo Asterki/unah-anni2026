@@ -17,6 +17,7 @@ class SocketServer {
     return SocketServer.instance;
   }
 
+
   registerEventHandlers() {
     this.io.on("connection", (socket) => {
       console.log("New client connected:", socket.id);
@@ -30,7 +31,7 @@ class SocketServer {
     });
   }
 
-  registerAuthMiddleware() {}
+  registerAuthMiddleware() { }
 
   loadToServer(server: ReturnType<typeof createServer>) {
     this.io.attach(server, {
@@ -49,6 +50,10 @@ class SocketServer {
     this.io.on("listening", () => {
       console.log("Socket server ready");
     });
+  }
+
+  emit(event: string, data: any) {
+    this.io.emit(event, data);
   }
 }
 

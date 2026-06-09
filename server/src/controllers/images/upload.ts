@@ -4,6 +4,8 @@ import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
 
+import SocketService from "../../services/socket.js";
+
 const handler = async (
   req: Request<{}, {}, {}>,
   res: Response<{
@@ -81,7 +83,9 @@ const handler = async (
       .toFile(fullPath);
 
     const host = req.get("host");
-    const url = `${req.protocol}://${host}/file/${dateFolder}/${filename}`;
+    const url = `${req.protocol}://192.168.1.190:3000/file/${dateFolder}/${filename}`;
+
+    SocketService.getInstance().emit("image_uploaded", { url });
 
     res.json({ status: "success", imageUrl: url });
   } catch (error: unknown) {

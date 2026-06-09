@@ -261,7 +261,7 @@ export default function CameraCard({
         timeout: 60000,
       });
 
-      const url = res?.data?.url;
+      const url = res?.data?.imageUrl;
       if (typeof url === "string") {
         onUploaded?.(url);
       } else {

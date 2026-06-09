@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "dev": "ts-node --esm src/server/index.ts",
+    "dev": "nodemon src/index.ts",
     "build": "tsc --project tsconfig.build.json",
     "start": "node dist/server/index.js",
     "prod": "npm run build && npm run start",
