@@ -601,7 +601,7 @@ export default function LandingPage() {
           ref={svgRef}
           id="scene"
           className="w-full block p-24 z-50 pointer-events-none"
-          viewBox="0 0 3654 2309"
+          viewBox="-100 0 3854 2309"
           aria-hidden="true"
         >
           <defs>
