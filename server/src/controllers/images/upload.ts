@@ -83,7 +83,7 @@ const handler = async (
       .toFile(fullPath);
 
     const host = req.get("host");
-    const url = `${req.protocol}://192.168.1.190:3000/file/${dateFolder}/${filename}`;
+    const url = `${req.protocol}://${host}/file/${dateFolder}/${filename}`;
 
     SocketService.getInstance().emit("image_uploaded", { url });
 

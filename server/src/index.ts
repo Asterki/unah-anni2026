@@ -22,7 +22,7 @@ export async function startServer() {
 
   // Middleware
   app.use(express.json({ limit: "50mb" }));
-  app.use("/file/", express.static(path.join(__dirname, "../uploads")));
+  app.use("/file/", express.static(path.join(__dirname, "../../uploads")));
 
   app.use(
     cors({
