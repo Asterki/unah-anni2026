@@ -1,14 +1,18 @@
 services:
   app:
     build:
-      context: . # current directory (contains Dockerfile)
+      context: .
       dockerfile: Dockerfile
     container_name: unah-anniversary-2026
     ports:
-      - "3000:3000" # expose the Express port
+      - "3000:3000"
     volumes:
-      # Mount the .env.prod file from the host into /app/.env.prod
       - ./.env.prod:/app/.env.prod:ro
+      - uploads_data:/data/uploads
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      IMAGE_ROOT: /data/uploads
     restart: unless-stopped
+
+volumes:
+  uploads_data:
