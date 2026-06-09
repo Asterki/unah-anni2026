@@ -341,7 +341,14 @@ export default function LandingPage() {
 
   async function fetchImageUrls() {
     try {
-      const response = await axios.post("http://192.168.1.190:3000/api/images/list");
+      const baseUrl =
+        import.meta.env.MODE === "development"
+          ? import.meta.env.VITE_SERVER_URL + "/api/images/list"
+          : "/api/images/list";
+
+      const response = await axios.post(baseUrl, {
+        count: IMAGE_COUNT,
+      });
       if (Array.isArray(response.data.imageUrls)) {
         console.log("Fetched image URLs:", response.data.imageUrls);
         setImages(response.data.imageUrls);

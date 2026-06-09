@@ -1,7 +1,10 @@
 import { io, Socket } from "socket.io-client";
 import { useEffect, useRef, useCallback } from "react";
 
-const url = import.meta.env.VITE_SOCKET_URL ?? "http://localhost:3001";
+const url =
+  import.meta.env.MODE === "development"
+    ? import.meta.env.VITE_SERVER_URL
+    : "/";
 
 type EventTypes = "new-image" | "delete-image";
 
