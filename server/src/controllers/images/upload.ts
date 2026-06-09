@@ -5,6 +5,7 @@ import path from "path";
 import fs from "fs/promises";
 
 import SocketService from "../../services/socket.js";
+import { IMAGE_ROOT } from "../../utils/paths.js";
 
 const handler = async (
   req: Request<{}, {}, {}>,
@@ -20,20 +21,17 @@ const handler = async (
   _next: NextFunction,
 ) => {
   try {
-    const IMAGE_ROOT = process.env.IMAGE_ROOT ?? path.join(__dirname, "images");
-
     const file = req.file as Express.Multer.File | undefined;
     if (!file) return res.status(400).json({ status: "no-file" });
 
     const now = new Date();
-    const dateFolder = now.toISOString().slice(0, 10); // YYYY-MM-DD
+    const dateFolder = now.toISOString().slice(0, 10);
     const destFolder = path.join(IMAGE_ROOT, dateFolder);
     await fs.mkdir(destFolder, { recursive: true });
 
     const baseName =
-      path
-        .parse(file.originalname)
-        .name.replace(/\s+/g, "-")
+      path.parse(file.originalname).name
+        .replace(/\s+/g, "-")
         .replace(/[^a-zA-Z0-9-_]/g, "")
         .toLowerCase() || "image";
 

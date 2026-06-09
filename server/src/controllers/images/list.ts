@@ -4,6 +4,7 @@ import fs, { existsSync } from "fs";
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { IMAGE_ROOT } from "../../utils/paths.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,10 +18,6 @@ const handler = async (
   _next: NextFunction,
 ) => {
   try {
-    const IMAGE_ROOT = process.env.IMAGE_ROOT
-      ? path.join(__dirname, "../../../", process.env.IMAGE_ROOT)
-      : path.join(__dirname, "uploads");
-
     if (!existsSync(IMAGE_ROOT)) {
       res.json({
         status: "success",

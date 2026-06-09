@@ -11,6 +11,8 @@ import { loadEnv } from "./config/env.js";
 import { loadRoutes } from "./routes/index.js";
 import SocketServer from "./services/socket.js";
 
+import { IMAGE_ROOT } from "./utils/paths.js";
+
 export async function startServer() {
   loadEnv();
 
@@ -22,7 +24,7 @@ export async function startServer() {
 
   // Middleware
   app.use(express.json({ limit: "50mb" }));
-  app.use("/file/", express.static(path.join(__dirname, "../../uploads")));
+  app.use("/file", express.static(IMAGE_ROOT));
 
   app.use(
     cors({
