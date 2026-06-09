@@ -256,7 +256,12 @@ export default function CameraCard({
       setTimeout(() => setFadeState("fading-out"), 100);
 
       // upload while hidden
-      const res = await axios.post("http://localhost:3000/api/images/upload", form, {
+
+      const baseUrl =
+        import.meta.env.MODE === "development"
+          ? import.meta.env.VITE_SERVER_URL + "/api/images/upload"
+          : "/api/images/upload";
+      const res = await axios.post(baseUrl, form, {
         headers: { "Content-Type": "multipart/form-data" },
         timeout: 60000,
       });
