@@ -4,6 +4,7 @@ import express from "express";
 import listHandler from "../controllers/images/list.js";
 import deleteHandler from "../controllers/images/delete.js";
 import uploadHandler from "../controllers/images/upload.js";
+import uploadScreenshotHandler from "../controllers/images/upload-screenshot.js";
 
 const router = express.Router();
 
@@ -20,10 +21,16 @@ const upload = multer({
 router.post(
   "/upload",
   upload.single("image"),
-
   uploadHandler,
 );
+router.post(
+  "/upload-screenshot",
+  upload.single("image"),
+  uploadScreenshotHandler,
+);
+
 router.post("/list", listHandler);
 router.post("/delete", deleteHandler);
+
 
 export default router;

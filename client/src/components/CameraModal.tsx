@@ -253,7 +253,6 @@ export default function CameraCard({
       const file = new File([blob], filename, { type: "image/png" });
       const form = new FormData();
       form.append("image", file);
-      setTimeout(() => setFadeState("fading-out"), 100);
 
       // upload while hidden
 
@@ -272,21 +271,14 @@ export default function CameraCard({
       } else {
         message.warning("Upload finished but server did not return a URL");
       }
-      setTimeout(() => setFadeState("fading-in"), HOLD_HIDDEN_MS);
+      // setTimeout(() => setFadeState("fading-in"), HOLD_HIDDEN_MS);
     } catch (err: any) {
       console.error("upload error:", err);
       message.error(err?.response?.data?.error ?? "Upload failed");
     } finally {
       setUploading(false);
       // after a small hold while hidden, fade back in smoothly
-      setTimeout(() => {
-        setFadeState("fading-in");
-        // after fade-in transition complete, go back to idle and show instruction icon again
-        setTimeout(() => {
-          setFadeState("idle");
-          setInstructionVisible(true);
-        }, FADE_IN_MS);
-      }, HOLD_HIDDEN_MS);
+
     }
   }
 
@@ -332,7 +324,7 @@ export default function CameraCard({
 
   // what to show: icon visible only when instruction visible & no countdown & not uploading
   const showIcon =
-    instructionVisible && captureCountdown === 0 && !uploading && cameraReady;
+    captureCountdown === 0 && !uploading && cameraReady;
 
   return (
     <div
@@ -342,6 +334,7 @@ export default function CameraCard({
       <div
         className={`
         relative
+        z-40
         aspect-video
         w-full
         max-w-4xl

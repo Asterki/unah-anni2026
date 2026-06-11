@@ -45,9 +45,10 @@ const handler = async (
         urls.push(`${req.protocol}://${host}/file/${folder}/${f}`);
       }
     }
+
     res.json({
       status: "success",
-      imageUrls: urls,
+      imageUrls: urls.filter((url) => url.includes("-cam.png")), // only return camera uploads
     });
   } catch (error: unknown) {
     console.log("[LIST HANDLER] Error:", error);

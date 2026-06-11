@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from "express";
-
 import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
@@ -17,6 +16,7 @@ const handler = async (
     | "upload-failed"
     | "no-file";
     imageUrl?: string;
+    originalImageUrl?: string;
   }>,
   _next: NextFunction,
 ) => {
@@ -35,27 +35,31 @@ const handler = async (
         .replace(/[^a-zA-Z0-9-_]/g, "")
         .toLowerCase() || "image";
 
-    const filename = `${Date.now()}-${baseName}.png`;
-    const fullPath = path.join(destFolder, filename);
+    const timestamp = Date.now();
+
+    const originalFilename = `${timestamp}-${baseName}-ori.png`;
+    const editedFilename = `${timestamp}-${baseName}-cam.png`;
+
+    const originalFullPath = path.join(destFolder, originalFilename);
+    const editedFullPath = path.join(destFolder, editedFilename);
+
+    await fs.writeFile(originalFullPath, file.buffer);
 
     const SIZE = 200;
     const RADIUS = 10;
 
-    // --- create rounded-corner mask ---
     const roundedMask = Buffer.from(`
-        <svg width="${SIZE}" height="${SIZE}">
-          <rect
-            x="0"
-            y="0"
-            width="${SIZE}"
-            height="${SIZE}"
-            rx="${RADIUS}"
-            ry="${RADIUS}"
-          />
-        </svg>
-      `);
-
-    // --- create yellow overlay ---
+      <svg width="${SIZE}" height="${SIZE}">
+        <rect
+          x="0"
+          y="0"
+          width="${SIZE}"
+          height="${SIZE}"
+          rx="${RADIUS}"
+          ry="${RADIUS}"
+        />
+      </svg>
+    `);
 
     const yellowOverlay = {
       create: {
@@ -73,19 +77,25 @@ const handler = async (
 
     await sharp(file.buffer)
       .resize(SIZE, SIZE, { fit: "cover" })
-      // apply rounded corners via alpha mask
       .composite([{ input: roundedMask, blend: "dest-in" }])
-      // apply yellow tint overlay
       .composite([{ input: yellowOverlay, blend: "over" }])
       .png()
-      .toFile(fullPath);
+      .toFile(editedFullPath);
 
     const host = req.get("host");
-    const url = `${req.protocol}://${host}/file/${dateFolder}/${filename}`;
+    const originalUrl = `${req.protocol}://${host}/file/${dateFolder}/${originalFilename}`;
+    const editedUrl = `${req.protocol}://${host}/file/${dateFolder}/${editedFilename}`;
 
-    SocketService.getInstance().emit("image_uploaded", { url });
+    SocketService.getInstance().emit("image_uploaded", {
+      url: editedUrl,
+      originalUrl,
+    });
 
-    res.json({ status: "success", imageUrl: url });
+    res.json({
+      status: "success",
+      imageUrl: editedUrl,
+      originalImageUrl: originalUrl,
+    });
   } catch (error: unknown) {
     res.status(500).json({
       status: "internal-error",

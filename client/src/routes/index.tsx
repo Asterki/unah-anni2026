@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import axios from "axios";
 import { useSocket } from "../hooks/useSocket";
+import { ConfigProvider, QRCode, notification } from "antd";
 
 /**
  * EXPORTED CONSTANT:
@@ -18,7 +19,11 @@ export const Route = createFileRoute("/")({
 const MAX_WOBBLE = 2; // maximum wobble distance (in viewBox units)
 export default function LandingPage() {
   // Camera component
-  const { socket } = useSocket()
+  const { socket } = useSocket();
+  const [currentImage, setCurrentImage] = useState<{
+    url: string;
+    imageURL: string;
+  }>({ url: "", imageURL: "" });
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const imagesLayerRef = useRef<SVGGElement | null>(null);
@@ -510,13 +515,20 @@ export default function LandingPage() {
     spawnTimer = window.setInterval(spawnTick, SPAWN_INTERVAL_MS);
 
     if (socket) {
-      const handler = (data: { url: string }) => {
-        console.log(data)
+      const newImageHandler = (data: { url: string }) => {
         addImageToRandomLetter(data.url);
       };
 
-      socket.on("image_uploaded", handler);
+      const newScreenshotHandler = (data: { url: string }) => {
+        setCurrentImage({
+          imageURL: data.url,
+          url: data.url,
+        })
+      };
 
+
+      socket.on("image_uploaded", newImageHandler);
+      socket.on("ss_uploaded", newScreenshotHandler);
     }
 
     // cleanup handler for spawn & animations
@@ -586,14 +598,6 @@ export default function LandingPage() {
       // }
     }
   }
-
-
-  useEffect(() => {
-
-  }, []);
-
-
-
   return (
     <div className="relative w-full flex flex-col bg-[#253a69] min-h-screen overflow-hidden items-center justify-center">
       <div className="flex items-center justify-center mt-24 h-[50vh] w-full relative">
@@ -645,7 +649,33 @@ export default function LandingPage() {
         </svg>
       </div>
 
-      <img src="/images/30years.png" alt="Placeholder" className="w-84 pt-20 -mt-32 h-auto z-90" />
+      <img
+        src="/images/30years.png"
+        alt="Placeholder"
+        className="w-94 pt-20 -mt-32 h-auto z-90"
+      />
+
+      {currentImage.url && (
+        <div className="absolute bottom-12 left-12 flex items-center justify-center flex-col text-center z-90 bg-[#ffbb08] p-4 rounded-lg shadow-lg">
+          <p className="text-[#003578] text-xs m-0 font-bold">
+            Descarga tu foto aquí
+          </p>
+
+          <div className="flex items-center gap-4">
+            <QRCode
+              value={currentImage.url}
+              size={120}
+              icon="/images/puma.png"
+              color="#003578"
+              fgColor="#f7b548"
+              iconSize={24}
+              bordered={false}
+              bgColor="transparent"
+            />
+
+          </div>
+        </div>
+      )}
     </div>
   );
 }
