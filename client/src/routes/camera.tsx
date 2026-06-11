@@ -39,7 +39,7 @@ function RouteComponent() {
         import.meta.env.MODE === "development"
           ? import.meta.env.VITE_SERVER_URL + "/api/images/upload-screenshot"
           : "/api/images/upload-screenshot";
-      const res = await axios.post(baseUrl, form, {
+      await axios.post(baseUrl, form, {
         headers: { "Content-Type": "multipart/form-data" },
         timeout: 60000,
       });

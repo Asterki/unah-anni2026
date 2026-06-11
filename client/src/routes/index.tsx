@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import axios from "axios";
 import { useSocket } from "../hooks/useSocket";
-import { ConfigProvider, QRCode, notification } from "antd";
+import { QRCode } from "antd";
 
 /**
  * EXPORTED CONSTANT:
@@ -668,7 +668,6 @@ export default function LandingPage() {
               icon="/images/puma.png"
               color="#003578"
               fgColor="#f7b548"
-              iconSize={24}
               bordered={false}
               bgColor="transparent"
             />

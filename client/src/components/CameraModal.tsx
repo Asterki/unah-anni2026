@@ -25,9 +25,6 @@ export default function CameraCard({
   const captureTimeoutRef = useRef<number | null>(null);
   const captureIntervalRef = useRef<number | null>(null);
 
-  // instruction / icon visibility: starts visible, hides once user clicks to start countdown
-  const [instructionVisible, setInstructionVisible] = useState<boolean>(true);
-
   // fade state to handle quick fade-out and smooth fade-in
   const [fadeState, setFadeState] = useState<
     "idle" | "fading-out" | "fading-in"
@@ -211,7 +208,6 @@ export default function CameraCard({
     // fade out duration = 120ms, keep hidden for 700ms, fade in duration handled below
     const FADE_OUT_MS = 120;
     const HOLD_HIDDEN_MS = 3700;
-    const FADE_IN_MS = 450;
 
     // wait for fade out transition to complete (120ms)
     await new Promise((r) => setTimeout(r, FADE_OUT_MS));
@@ -285,9 +281,6 @@ export default function CameraCard({
   // start 3s countdown: hide instruction/icon immediately
   function startCaptureCountdown(seconds = 3) {
     if (!cameraReady || uploading || captureCountdown > 0) return;
-
-    // hide instruction & icon immediately
-    setInstructionVisible(false);
 
     setCaptureCountdown(seconds);
     playTick();
