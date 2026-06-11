@@ -527,6 +527,13 @@ export default function LandingPage() {
           imageURL: data.url,
           url: data.url,
         })
+
+        setTimeout(() => {
+          setCurrentImage({
+            imageURL: "",
+            url: "",
+          })
+        }, 20000);
       };
 
 
@@ -665,7 +672,7 @@ export default function LandingPage() {
       />
 
       {currentImage.url && (
-        <div className="absolute bottom-12 left-12 flex items-center justify-center flex-col text-center z-90 bg-[#ffbb08] p-4 rounded-lg shadow-lg">
+        <div className="absolute bottom-12 left-12 flex items-center justify-center flex-col text-center z-90 bg-white p-4 rounded-lg shadow-lg">
           <p className="text-[#003578] text-md m-0 font-bold">
             Descarga tu foto aquí
           </p>
