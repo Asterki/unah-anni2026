@@ -28,11 +28,13 @@ export default function LandingPage() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const imagesLayerRef = useRef<SVGGElement | null>(null);
 
+  const [imagesCount, setImagesCount] = useState<number>(0);
+
   // config (kept near top for easy tweaking)
   const PATH_IDS = ["U", "N", "A", "H"];
   const [images, setImages] = useState<string[]>([]);
 
-  const IMAGE_COUNT = 800;
+  const IMAGE_COUNT = 1000; // use all available images, but at least 1 to avoid divide-by-zero
   const SPAWN_INTERVAL_MS = 0; // keep original contract (0 allowed)
   const MIN_GAP = 80;
   const MAX_ATTEMPTS = 12000;
@@ -274,7 +276,7 @@ export default function LandingPage() {
     // subtle breathing scale on the image
     gsap.to(img, {
       duration: baseDur * 1.4,
-      scale: 1 + (Math.random() - 0.5) * 0.05, // ±2.5%
+      scale: 1 + (Math.random() - 0.5) * 0.02, // ±2.5%
       repeat: -1,
       yoyo: true,
       ease: "sine.inOut",
@@ -298,7 +300,7 @@ export default function LandingPage() {
 
     if (fromCamera) {
       startX = vb.w / 2 + (Math.random() - 0.5) * startJitter;
-      startY = 1820;
+      startY = 2820;
     } else {
       startX = ENTRY_X_OFFSET + Math.random() * ENTRY_X_VARIANCE;
       startY = vb.h * (0.12 + Math.random() * 0.76);
@@ -330,7 +332,7 @@ export default function LandingPage() {
       onStart() {
         gsap.to(entry.img, {
           duration: duration * 0.9,
-          scale: 1,
+          scale: 0.7,
           opacity: Math.random() > 0.5 ? 1 : 0.8, // some variation in fade-in
           ease: "power2.out",
         });
@@ -357,6 +359,7 @@ export default function LandingPage() {
       if (Array.isArray(response.data.imageUrls)) {
         console.log("Fetched image URLs:", response.data.imageUrls);
         setImages(response.data.imageUrls);
+        setImagesCount(response.data.imageUrls.length);
       }
     } catch (error) {
       console.error("Error fetching image URLs:", error);
@@ -516,7 +519,7 @@ export default function LandingPage() {
 
     if (socket) {
       const newImageHandler = (data: { url: string }) => {
-        addImageToRandomLetter(data.url);
+        addImageToRandomLetter(data.url, false);
       };
 
       const newScreenshotHandler = (data: { url: string }) => {
@@ -549,54 +552,60 @@ export default function LandingPage() {
   // ---------- standalone function to add an image by URL (no window exposure) ----------
   function addImageToRandomLetter(url: string, r?: boolean) {
     try {
-      // ensure letter targets computed
       const letters = lettersRef.current;
       if (!letters || letters.length === 0) return false;
 
-      // collect letters that have at least one free target
       const availableLetters = letters.filter((l) =>
         l.targets.some((t) => !t.taken),
       );
       if (availableLetters.length === 0) return false;
 
-      // choose a random letter among available
       const letter =
         availableLetters[Math.floor(Math.random() * availableLetters.length)];
 
-      // choose a random free target inside that letter
       const freeTargets = letter.targets.filter((t) => !t.taken);
       if (freeTargets.length === 0) return false;
       const free = freeTargets[Math.floor(Math.random() * freeTargets.length)];
 
-      // mark it taken
       free.taken = true;
 
-      // pick a larger size for manual adds for a dramatic entrance
       const size = Math.max(40, Math.min(160, MIN_GAP * 1.4));
 
-      // create node and register for cleanup
       const { g, img } = createImageGroup(url, size);
       createdRef.current.push({ g, img });
 
-      // animate VERY slowly from center to the chosen random spot
       animateToTarget(
         { g, img },
         { x: free.x, y: free.y },
         { slow: true, fromCamera: true, startTransparent: false },
       );
     } catch (err) {
-      // fail silently for host code, return false to indicate no add
-      // eslint-disable-next-line no-console
       console.warn("addImageToRandomLetter failed:", err);
+      return false;
     }
 
-    // random number between 1 and 10, to determine how many times more the image
-    if (r == false) {
-      // const extraCount = Math.floor(Math.random() * 10) + 1;
-      // for (let i = 0; i < extraCount; i++) {
-      //   addImageToRandomLetter(url, true);
-      // }
+    const MAX_IMAGES = 2400;
+
+    if (r === false) {
+      const current = imagesCount;
+      const remaining = Math.max(0, MAX_IMAGES - current);
+
+      if (remaining <= 0) return true;
+
+      // Add a lot when far away from max, but slow down near the cap.
+      const extraCount = Math.max(
+        1,
+        Math.min(25, Math.floor(remaining * 0.12)),
+      );
+
+      setImagesCount((prev) => Math.min(MAX_IMAGES, prev + extraCount));
+
+      for (let i = 0; i < extraCount; i++) {
+        addImageToRandomLetter(url, true);
+      }
     }
+
+    return true;
   }
   return (
     <div className="relative w-full flex flex-col bg-[#253a69] min-h-screen overflow-hidden items-center justify-center">
@@ -626,7 +635,7 @@ export default function LandingPage() {
             {/* Optional: a subtle mask or style for internal lines can be added here */}
           </defs>
 
-          <g stroke="#f7b548" fill="#f7b548" strokeWidth="2">
+          <g stroke="#ffffff00" fill="#ffffff10" strokeWidth="2">
             <path
               id="U"
               d="M350.8 1267.4C231.6 1267.4 138.4 1234.2 71.2 1167.8C4.00001 1101.4 -29.6 1006.6 -29.6 883.4V413H164.8V876.2C164.8 956.2 181.2 1013.8 214 1049C246.8 1084.2 292.8 1101.8 352 1101.8C411.2 1101.8 457.2 1084.2 490 1049C522.8 1013.8 539.2 956.2 539.2 876.2V413H731.2V883.4C731.2 1006.6 697.6 1101.4 630.4 1167.8C563.2 1234.2 470 1267.4 350.8 1267.4Z"
@@ -657,14 +666,14 @@ export default function LandingPage() {
 
       {currentImage.url && (
         <div className="absolute bottom-12 left-12 flex items-center justify-center flex-col text-center z-90 bg-[#ffbb08] p-4 rounded-lg shadow-lg">
-          <p className="text-[#003578] text-xs m-0 font-bold">
+          <p className="text-[#003578] text-md m-0 font-bold">
             Descarga tu foto aquí
           </p>
 
           <div className="flex items-center gap-4">
             <QRCode
               value={currentImage.url}
-              size={120}
+              size={170}
               icon="/images/puma.png"
               color="#003578"
               fgColor="#f7b548"
