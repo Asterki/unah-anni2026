@@ -533,7 +533,7 @@ export default function LandingPage() {
             imageURL: "",
             url: "",
           })
-        }, 20000);
+        }, 45000);
       };
 
 
