@@ -279,7 +279,7 @@ export default function CameraCard({
   }
 
   // start 3s countdown: hide instruction/icon immediately
-  function startCaptureCountdown(seconds = 3) {
+  function startCaptureCountdown(seconds = 5) {
     if (!cameraReady || uploading || captureCountdown > 0) return;
 
     setCaptureCountdown(seconds);
