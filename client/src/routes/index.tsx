@@ -614,8 +614,22 @@ export default function LandingPage() {
 
     return true;
   }
+
+
+  const goldFilter =
+    "brightness(0) saturate(100%) invert(82%) sepia(18%) saturate(520%) hue-rotate(356deg) brightness(96%) contrast(92%)";
+
+
   return (
-    <div className="relative w-full flex flex-col bg-[#253a69] min-h-screen overflow-hidden items-center justify-center">
+    <div className="relative w-full flex flex-col bg-[#253a69] min-h-screen overflow-hidden items-center justify-center"
+      style={{
+        backgroundImage: `
+      url('/images/background-letters.png')
+    `,
+        backgroundSize: "cover, cover, 250px",
+      }}
+
+    >
       <div className="flex items-center justify-center mt-24 h-[50vh] w-full relative">
         <svg
           ref={svgRef}
@@ -669,6 +683,8 @@ export default function LandingPage() {
         src="/images/30years.png"
         alt="Placeholder"
         className="w-94 pt-20 -mt-32 h-auto z-90"
+
+        style={{ filter: goldFilter }}
       />
 
       {currentImage.url && (

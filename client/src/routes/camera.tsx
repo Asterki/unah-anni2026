@@ -53,14 +53,16 @@ function RouteComponent() {
 
   const panelStyle: React.CSSProperties = {
     backgroundImage: `
-      linear-gradient(135deg, rgba(214, 181, 95, 0.88) 0%, rgba(196, 160, 84, 0.82) 100%),
-      url('/images/background.png')
-    `,
-    backgroundSize: "cover, 100px",
-    backgroundPosition: "center, center",
-    backgroundRepeat: "no-repeat, repeat",
-    backgroundBlendMode: "multiply",
-    filter: "brightness(0.98) saturate(0.45) contrast(1.42)",
+    radial-gradient(circle at 30% 30%, rgba(255, 230, 180, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at center, transparent 40%, rgba(40, 25, 70, 0.25) 100%),
+    linear-gradient(135deg, rgba(214, 178, 108, 1) 0%, rgba(180, 130, 70, 0.2) 60%, rgba(120, 80, 90, 0.2) 100%),
+    url('/images/background.png')
+  `,
+    backgroundSize: "cover, cover, cover, 90px",
+    backgroundPosition: "center, center, center, center",
+    backgroundRepeat: "no-repeat, no-repeat, no-repeat, repeat",
+    backgroundBlendMode: "screen, multiply, normal, multiply",
+    filter: "contrast(1.08) saturate(1.05)",
   };
 
   return (
@@ -68,8 +70,10 @@ function RouteComponent() {
       ref={captureRef}
       className="relative w-full flex flex-col items-center justify-center min-h-screen overflow-hidden"
       style={{
-        background:
-          "radial-gradient(circle at center, #51479a 0%, #403985 38%, #2f326f 68%, #252a63 100%)",
+        backgroundImage: `
+      url('/images/background-full.png')
+    `,
+        backgroundSize: "cover, cover, 250px",
       }}
     >
       <CameraModal
@@ -100,10 +104,6 @@ function RouteComponent() {
         style={{ filter: goldFilter }}
       />
 
-      <div
-        className="w-178 h-[200vh] rotate-45 absolute -left-100 shadow-2xl -top-140"
-        style={panelStyle}
-      />
 
     </div>
   );
